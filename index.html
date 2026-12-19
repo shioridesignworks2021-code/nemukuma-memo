@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ねむクマのごほうびメモ</title>
+<meta name="claude:search" content="A cute task memo app with a sleepy brown bear mascot. Add tasks, press the done button, and the dozing bear wakes up and claps enthusiastically with confetti and a speech bubble. Warm cream and tan colors with rounded Japanese type, like a gentle to-do list or reward tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf1e1,#2b1f17);--card:light-dark(#ffffff,#3a2b20);--ink:light-dark(#4a3424,#f6e9d8);--sub:light-dark(#9a7d63,#c8ad92);--tan:#d4a26a;--tan2:#b9844c;--cream:#fdf6ea;--acc:#ef7d62;--line:light-dark(#efdfc8,#4c3a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(22px,6vw,30px);line-height:1.1;margin:4px 0;font-weight:900}
+#today{color:var(--sub);font-size:14px;font-weight:700}
+.stage{position:relative;height:clamp(260px,46vh,380px);margin:8px 0 12px;border-radius:28px;background:radial-gradient(120% 90% at 50% 100%,light-dark(#f6dcb4,#4a3628) 0 45%,transparent 46%),light-dark(#fde9cc,#33261c);overflow:hidden}
+.stage.party{background:radial-gradient(120% 90% at 50% 100%,light-dark(#ffd6a3,#5a3e2a) 0 45%,transparent 46%),light-dark(#ffe0b8,#3d2c20)}
+#bear{--bk-main:#d4a26a;--bk-dark:#c9955c;--bk-hi:#dfb27e;--bk-hi2:#d6a670;--bk-inner:#b9844c;--bk-muzzle:#fdf6ea;position:absolute;left:50%;bottom:4%;width:min(80%,300px);transform:translateX(-50%)}
+#bear.white{--bk-main:#fbf8f2;--bk-dark:#ebe3d6;--bk-hi:#ffffff;--bk-hi2:#f3ede3;--bk-inner:#f0cfc6;--bk-muzzle:#ffffff}
+#bear.white .muzzle{stroke:#ece2d3;stroke-width:2}
+#bear svg{display:block;width:100%;height:auto;overflow:visible}
+.bubble{position:absolute;left:50%;top:48px;transform:translateX(-50%) scale(.6);opacity:0;background:var(--card);padding:8px 18px;border-radius:999px;font-weight:900;font-size:clamp(17px,5vw,22px);white-space:nowrap;box-shadow:0 4px 0 var(--line);transition:.25s cubic-bezier(.3,1.6,.5,1);z-index:3}
+.bubble.on{opacity:1;transform:translateX(-50%) scale(1)}
+.zzz{position:absolute;right:16%;top:22%;font-weight:900;color:var(--sub);pointer-events:none}
+.zzz span{position:absolute;opacity:0;animation:z 3.6s infinite}
+.zzz span:nth-child(2){animation-delay:1.2s;font-size:1.3em}
+.zzz span:nth-child(3){animation-delay:2.4s;font-size:1.6em}
+@keyframes z{0%{opacity:0;transform:translate(0,10px)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-50px)}}
+.awake .zzz{display:none}
+.conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;z-index:2;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),420px) rotate(720deg);opacity:.2}}
+.stat{position:absolute;left:14px;top:12px;background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--sub);z-index:3}
+.stat b{color:var(--acc);font-size:16px}
+
+/* bear parts */
+.breath{transform-box:view-box;transform-origin:150px 270px;animation:breath 3.6s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.025,.985)}}
+.awake .breath{animation:none}
+.body-up{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.awake .body-up{transform:translateY(-14px)}
+.clapping .body-up{animation:hop .36s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-22px)}}
+.eye-sleep,.eye-open,.eye-happy,.blush,.paws,.spark,.mouth-open{transition:opacity .15s}
+.eye-open,.eye-happy,.blush,.paws,.spark,.mouth-open{opacity:0}
+.awake .eye-sleep{opacity:0}
+.awake.surprised .eye-open{opacity:1}
+.awake:not(.surprised) .eye-happy,.awake .blush,.awake .paws{opacity:1}
+.awake:not(.surprised) .mouth-open{opacity:1}
+.awake:not(.surprised) .mouth-closed{opacity:0}
+.paw{transform-box:fill-box;transform-origin:50% 100%}
+.paw.l{transform:translate(-38px,8px) rotate(-22deg)}
+.paw.r{transform:translate(38px,8px) rotate(22deg)}
+.clapping .paw.l{animation:clapL .36s ease-in-out infinite}
+.clapping .paw.r{animation:clapR .36s ease-in-out infinite}
+@keyframes clapL{0%,100%{transform:translate(-38px,8px) rotate(-22deg)}50%{transform:translate(0,0) rotate(6deg)}}
+@keyframes clapR{0%,100%{transform:translate(38px,8px) rotate(22deg)}50%{transform:translate(0,0) rotate(-6deg)}}
+.clapping .spark{animation:spark .36s steps(1) infinite}
+@keyframes spark{0%{opacity:0}45%{opacity:1}80%{opacity:0}}
+.ovation .paw.l,.ovation .paw.r,.ovation .body-up,.ovation .spark{animation-duration:.24s}
+.ears{transform-box:view-box;transform-origin:150px 110px}
+.awake .ears{animation:wig .5s ease-in-out 2}
+@keyframes wig{50%{transform:rotate(-4deg)}}
+</style>
+<main>
+<header><h1>ねむクマのごほうびメモ</h1><span id="today"></span></header>
+
+<style>
+.skins{display:flex;gap:8px;margin:6px 0 4px}
+.skins button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;color:var(--sub)}
+.skins button[aria-pressed=true]{border-color:var(--tan2);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.skins i{width:18px;height:18px;border-radius:50%;border:2px solid #0002}
+</style>
+<div class="skins" role="group" aria-label="クマの色">
+  <button type="button" data-skin="brown" aria-pressed="true"><i style="background:#d4a26a"></i>ちゃいろ</button>
+  <button type="button" data-skin="white" aria-pressed="false"><i style="background:#fbf8f2"></i>しろ</button>
+</div>
+
+<section class="stage" id="stage" aria-live="polite">
+  <div class="bubble" id="bubble"></div>
+  <div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
+  <div id="bear" aria-label="眠っているクマ">
+<svg viewBox="0 0 300 280" role="img" aria-hidden="true">
+ <g class="breath"><g class="body-up">
+  <!-- body loaf behind -->
+  <ellipse cx="150" cy="112" rx="112" ry="62" style="fill:var(--bk-dark)"/>
+  <ellipse cx="150" cy="100" rx="90" ry="40" style="fill:var(--bk-hi2)" opacity=".55"/>
+  <!-- ears -->
+  <g class="ears">
+   <circle cx="66" cy="104" r="27" style="fill:var(--bk-main)"/><circle cx="68" cy="107" r="15" style="fill:var(--bk-inner)"/>
+   <circle cx="234" cy="104" r="27" style="fill:var(--bk-main)"/><circle cx="232" cy="107" r="15" style="fill:var(--bk-inner)"/>
+  </g>
+  <!-- head -->
+  <path d="M150 92C222 92 266 128 266 182C266 236 216 266 150 266C84 266 34 236 34 182C34 128 78 92 150 92Z" style="fill:var(--bk-main)"/>
+  <path d="M150 92C206 92 244 114 258 150C226 126 190 116 150 116C110 116 74 126 42 150C56 114 94 92 150 92Z" style="fill:var(--bk-hi)" opacity=".7"/>
+  <!-- cheeks -->
+  <ellipse class="blush" cx="78" cy="206" rx="17" ry="10" fill="#f08b7a" opacity=".55"/>
+  <ellipse class="blush" cx="222" cy="206" rx="17" ry="10" fill="#f08b7a" opacity=".55"/>
+  <!-- eyes sleeping -->
+  <g class="eye-sleep" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="round">
+   <path d="M76 172Q91 184 106 172"/><path d="M194 172Q209 184 224 172"/>
+  </g>
+  <!-- eyes open (surprised) -->
+  <g class="eye-open">
+   <circle cx="91" cy="172" r="10" fill="#2b211c"/><circle cx="94" cy="168" r="3.5" fill="#fff"/>
+   <circle cx="209" cy="172" r="10" fill="#2b211c"/><circle cx="212" cy="168" r="3.5" fill="#fff"/>
+  </g>
+  <!-- eyes happy -->
+  <g class="eye-happy" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="round">
+   <path d="M76 178Q91 162 106 178"/><path d="M194 178Q209 162 224 178"/>
+  </g>
+  <!-- muzzle -->
+  <ellipse class="muzzle" cx="150" cy="214" rx="62" ry="50" style="fill:var(--bk-muzzle)"/>
+  <!-- nose -->
+  <path d="M150 181C160 181 167 186 167 194C167 202 159 209 150 209C141 209 133 202 133 194C133 186 140 181 150 181Z" fill="#2b211c"/>
+  <ellipse cx="144" cy="188" rx="4.5" ry="3" fill="#fff" opacity=".35"/>
+  <!-- mouth -->
+  <g fill="none" stroke="#2b211c" stroke-width="3.5" stroke-linecap="round">
+   <path d="M150 209V224"/>
+   <path class="mouth-closed" d="M132 230Q141 236 150 224Q159 236 168 230"/>
+  </g>
+  <path class="mouth-open" d="M134 228Q150 226 166 228Q162 250 150 250Q138 250 134 228Z" fill="#8a3b33" stroke="#2b211c" stroke-width="3"/>
+  <!-- paws -->
+  <g class="paws">
+   <g class="paw l"><ellipse cx="131" cy="246" rx="21" ry="26" style="fill:var(--bk-dark)"/><ellipse cx="131" cy="242" rx="11" ry="13" style="fill:var(--bk-muzzle)"/></g>
+   <g class="paw r"><ellipse cx="169" cy="246" rx="21" ry="26" style="fill:var(--bk-dark)"/><ellipse cx="169" cy="242" rx="11" ry="13" style="fill:var(--bk-muzzle)"/></g>
+   <g class="spark" stroke="#ef7d62" stroke-width="4" stroke-linecap="round">
+    <path d="M150 208V196"/><path d="M128 214L120 205"/><path d="M172 214L180 205"/>
+   </g>
+  </g>
+ </g></g>
+</svg>
+  </div>
+  <div class="stat">きょう <b id="cnt">0</b> こ完了</div>
+</section>
+
+<style>
+form{display:flex;gap:8px}
+#inp{flex:1;padding:12px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:16px;min-height:48px}
+#inp:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.add{border:0;border-radius:999px;background:var(--tan2);color:#fff;font-weight:900;padding:0 20px;min-height:48px;cursor:pointer}
+h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;font-weight:700}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 3px 0 var(--line);animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+li .t{flex:1;overflow-wrap:anywhere;font-weight:700}
+.done-btn{border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:900;padding:0 18px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 #c95c44;transition:transform .1s}
+.done-btn:active{transform:translateY(3px);box-shadow:none}
+.ghost{border:0;background:none;color:var(--sub);min-width:44px;min-height:44px;border-radius:12px;cursor:pointer;font-size:14px}
+.ghost:hover{background:var(--line)}
+#doneList li{box-shadow:none;background:transparent;border:2px dashed var(--line)}
+#doneList .t{color:var(--sub);text-decoration:line-through;font-weight:500}
+details{margin-top:22px}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font-size:15px;font-weight:700;color:var(--sub);border-radius:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:4px}
+details[open] summary::before{transform:rotate(45deg)}
+summary:focus-visible{outline:3px solid var(--acc)}
+#doneN{background:var(--line);border-radius:999px;padding:0 9px;font-size:13px}
+details ul{margin-top:6px}
+.empty{color:var(--sub);text-align:center;padding:14px;font-size:14px}
+.note{color:var(--sub);font-size:13px;text-align:center;margin-top:28px}
+</style>
+<form id="f" autocomplete="off">
+  <input id="inp" placeholder="やることを書く（例：洗濯物をたたむ）" maxlength="80" aria-label="新しいタスク">
+  <button class="add" type="submit">追加</button>
+</form>
+
+<h2>やること</h2>
+<ul id="todo"></ul>
+<details id="doneBox">
+<summary>おわったこと <span id="doneN"></span></summary>
+<ul id="doneList"></ul>
+</details>
+<p class="note">データはこのブラウザの中だけに保存されます</p>
+</main>
+
+<script>
+{
+const K='nemukuma-v1';
+const $=i=>document.getElementById(i);
+const stage=$('stage'),bubble=$('bubble');
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let st={tasks:[],day:dayKey(),count:0};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.tasks))st=s}catch(e){}
+if(st.day!==dayKey()){st.day=dayKey();st.count=0}
+const save=()=>{const dn=st.tasks.filter(t=>t.done);if(dn.length>10){const old=new Set(dn.slice(0,dn.length-10));st.tasks=st.tasks.filter(t=>!old.has(t))}try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+if(!st.tasks.length&&!localStorage.getItem?.(K)){}
+const d=new Date();$('today').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
+
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+  const todo=st.tasks.filter(t=>!t.done),done=st.tasks.filter(t=>t.done).slice(-10).reverse();
+  $('todo').innerHTML=todo.length?todo.map(t=>`<li><span class="t">${esc(t.text)}</span><button class="done-btn" data-done="${t.id}">完了</button><button class="ghost" data-del="${t.id}" aria-label="削除">✕</button></li>`).join(''):'<li class="empty" style="box-shadow:none;background:none">やることはまだありません</li>';
+  $('doneList').innerHTML=done.length?done.map(t=>`<li><span class="t">${esc(t.text)}</span><button class="ghost" data-undo="${t.id}">戻す</button><button class="ghost" data-del="${t.id}" aria-label="削除">✕</button></li>`).join(''):'<li class="empty" style="border:0">完了するとここに並びます</li>';
+  $('cnt').textContent=st.count;
+  $('doneN').textContent=done.length;
+}
+
+const msgs=['えらい！','すごいね〜！','やったね！','天才では？','おつかれさま！','かっこいい！','その調子！','パチパチ〜！'];
+let timer,busy=false;
+function say(t){bubble.textContent=t;bubble.classList.add('on')}
+function confetti(n){
+  const cols=['#ef7d62','#f6c453','#7fc8a9','#8fb6e8','#f29bc1','#d4a26a'];
+  for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';
+    c.style.left=Math.random()*100+'%';c.style.background=cols[i%cols.length];
+    c.style.setProperty('--dx',(Math.random()*80-40)+'px');
+    c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.4+'s';
+    stage.appendChild(c);setTimeout(()=>c.remove(),3400)}
+}
+function sleep(){stage.className='stage';bubble.classList.remove('on');busy=false}
+function celebrate(){
+  clearTimeout(timer);
+  st.count++;save();render();
+  const left=st.tasks.filter(t=>!t.done).length;
+  const ovation=st.count%3===0;
+  stage.className='stage awake surprised';
+  say('はっ！');
+  setTimeout(()=>{
+    stage.classList.remove('surprised');stage.classList.add('clapping');
+    if(ovation)stage.classList.add('ovation','party');
+    say(left===0?'ぜんぶおわった！最高！':ovation?`今日${st.count}こめ！スタンディングオベーション！`:msgs[Math.floor(Math.random()*msgs.length)]);
+    confetti(ovation||left===0?70:30);
+  },450);
+  timer=setTimeout(()=>{
+    stage.classList.remove('clapping','ovation');
+    if(left===0)say('ゆっくり休もうね…');
+    timer=setTimeout(sleep,left===0?2200:900);
+  },ovation||left===0?3600:2600);
+}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value.trim();if(!v)return;
+  st.tasks.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),text:v,done:false});$('inp').value='';save();render();
+  if(!stage.classList.contains('awake')){say('むにゃ…がんばれ…');clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove('on'),1600)}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const f=id=>st.tasks.find(t=>t.id===id);
+  if(b.dataset.done){const t=f(b.dataset.done);if(t){t.done=true;t.at=Date.now();celebrate()}}
+  else if(b.dataset.undo){const t=f(b.dataset.undo);if(t){t.done=false;if(st.count>0)st.count--;save();render()}}
+  else if(b.dataset.del){st.tasks=st.tasks.filter(t=>t.id!==b.dataset.del);save();render()}
+});
+function setSkin(k){st.skin=k;$('bear').classList.toggle('white',k==='white');document.querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===k));save()}
+document.querySelectorAll('[data-skin]').forEach(b=>b.addEventListener('click',()=>{setSkin(b.dataset.skin);if(!stage.classList.contains('awake')){say(b.dataset.skin==='white'?'しろくまに着がえたよ…':'いつものクマ…');clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove('on'),1400)}}));
+setSkin(st.skin||'brown');
+$('bear').addEventListener('click',()=>{if(stage.classList.contains('awake'))return;say('すやすや…');clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove('on'),1400)});
+if(!st.tasks.length){st.tasks=[{id:'s1',text:'お皿を洗う',done:false},{id:'s2',text:'メールを1通返す',done:false},{id:'s3',text:'5分ストレッチ',done:false}];save()}
+render();
+}
+</script>
+</body>
+</html>
