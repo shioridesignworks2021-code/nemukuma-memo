@@ -192,7 +192,7 @@ try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.tasks))st=
 if(st.day!==dayKey()){st.day=dayKey();st.count=0}
 const save=()=>{const dn=st.tasks.filter(t=>t.done);if(dn.length>10){const old=new Set(dn.slice(0,dn.length-10));st.tasks=st.tasks.filter(t=>!old.has(t))}try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 if(!st.tasks.length&&!localStorage.getItem?.(K)){}
-const d=new Date();$('today').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）';
+const d=new Date();$('today').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日('+'日月火水木金土'[d.getDay()]+')';
 
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(){
