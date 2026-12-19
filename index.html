@@ -38,6 +38,10 @@ h1{font-size:clamp(22px,6vw,30px);line-height:1.1;margin:4px 0;font-weight:900}
 .awake .zzz{display:none}
 .conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;z-index:2;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),420px) rotate(720deg);opacity:.2}}
+.skinbtn{position:absolute;right:12px;top:10px;z-index:3;display:flex;align-items:center;gap:4px;min-height:44px;padding:4px 10px 4px 6px;border:0;border-radius:999px;background:var(--card);box-shadow:0 3px 0 var(--line);cursor:pointer;color:var(--sub);transition:transform .15s}
+.skinbtn:active{transform:translateY(2px);box-shadow:none}
+.skinbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.skinbtn svg{display:block}
 .stat{position:absolute;left:14px;top:12px;background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--sub);z-index:3}
 .stat b{color:var(--acc);font-size:16px}
 
@@ -73,16 +77,6 @@ h1{font-size:clamp(22px,6vw,30px);line-height:1.1;margin:4px 0;font-weight:900}
 <main>
 <header><h1>ねむクマのごほうびメモ</h1><span id="today"></span></header>
 
-<style>
-.skins{display:flex;gap:8px;margin:6px 0 4px}
-.skins button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;color:var(--sub)}
-.skins button[aria-pressed=true]{border-color:var(--tan2);color:var(--ink);box-shadow:0 3px 0 var(--line)}
-.skins i{width:18px;height:18px;border-radius:50%;border:2px solid #0002}
-</style>
-<div class="skins" role="group" aria-label="クマの色">
-  <button type="button" data-skin="brown" aria-pressed="true"><i style="background:#d4a26a"></i>ちゃいろ</button>
-  <button type="button" data-skin="white" aria-pressed="false"><i style="background:#fbf8f2"></i>しろ</button>
-</div>
 
 <section class="stage" id="stage" aria-live="polite">
   <div class="bubble" id="bubble"></div>
@@ -139,6 +133,10 @@ h1{font-size:clamp(22px,6vw,30px);line-height:1.1;margin:4px 0;font-weight:900}
  </g></g>
 </svg>
   </div>
+  <button type="button" class="skinbtn" id="skinBtn" aria-label="しろクマに着がえる">
+    <svg id="miniBear" width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><circle cx="7" cy="8" r="5.5"/><circle cx="27" cy="8" r="5.5"/><ellipse cx="17" cy="17" rx="14" ry="12"/><ellipse class="mm" cx="17" cy="21" rx="7" ry="5.5"/><circle cx="17" cy="19" r="2.4" fill="#2b211c"/><path d="M9.5 15q2 1.6 4 0M20.5 15q2 1.6 4 0" fill="none" stroke="#2b211c" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>
+  </button>
   <div class="stat">きょう <b id="cnt">0</b> こ完了</div>
 </section>
 
@@ -247,8 +245,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.undo){const t=f(b.dataset.undo);if(t){t.done=false;if(st.count>0)st.count--;save();render()}}
   else if(b.dataset.del){st.tasks=st.tasks.filter(t=>t.id!==b.dataset.del);save();render()}
 });
-function setSkin(k){st.skin=k;$('bear').classList.toggle('white',k==='white');document.querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===k));save()}
-document.querySelectorAll('[data-skin]').forEach(b=>b.addEventListener('click',()=>{setSkin(b.dataset.skin);if(!stage.classList.contains('awake')){say(b.dataset.skin==='white'?'しろくまに着がえたよ…':'いつものクマ…');clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove('on'),1400)}}));
+function setSkin(k){st.skin=k;$('bear').classList.toggle('white',k==='white');
+  const next=k==='white'?'brown':'white',m=$('miniBear');
+  const c=next==='white'?['#fbf8f2','#ffffff','#e3d8c8']:['#d4a26a','#fdf6ea','#b9844c'];
+  m.querySelectorAll('circle:not([fill]),ellipse:not(.mm)').forEach(e=>{e.setAttribute('fill',c[0]);e.setAttribute('stroke',c[2]);e.setAttribute('stroke-width','1')});
+  m.querySelector('.mm').setAttribute('fill',c[1]);
+  $('skinBtn').setAttribute('aria-label',next==='white'?'しろクマに着がえる':'ちゃいろクマに着がえる');save()}
+$('skinBtn').addEventListener('click',()=>{const k=st.skin==='white'?'brown':'white';setSkin(k);if(!stage.classList.contains('awake')){say(k==='white'?'しろくまに着がえたよ…':'いつものクマ…');clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove('on'),1400)}});
 setSkin(st.skin||'brown');
 $('bear').addEventListener('click',()=>{if(stage.classList.contains('awake'))return;say('すやすや…');clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove('on'),1400)});
 if(!st.tasks.length){st.tasks=[{id:'s1',text:'お皿を洗う',done:false},{id:'s2',text:'メールを1通返す',done:false},{id:'s3',text:'5分ストレッチ',done:false}];save()}
